@@ -5,12 +5,14 @@ from pydantic import BaseModel
 from pydantic import Field
 from pydantic_settings import BaseSettings
 from pydantic_settings import CliApp
+from pydantic_settings import CliImplicitFlag
 from pydantic_settings import CliSubCommand
 from pydantic_settings import SettingsConfigDict
 from pydantic_settings import get_subcommand
+from rich.console import Console
+from rich.markdown import Markdown
 
-from aoc import Solution
-
+from .solution import Solution
 from .terminal import Level
 from .terminal import cprint
 
@@ -20,6 +22,8 @@ __all__ = [
 
 
 class Solve(BaseModel):
+    """Run the solution for a day."""
+
     day: int = Field(
         description='Day of the event.',
         ge=1,
@@ -33,14 +37,36 @@ class Solve(BaseModel):
         validation_alias=AliasChoices('p', 'part'),
     )
 
-    def cli_cmd(self, session: str):
-        cprint(f'Day {self.day} - Part {self.part}', level=Level.INFO)
+    upload: bool = Field(
+        False,
+        description='Uploads the solution.',
+        validation_alias=AliasChoices('u', 'upload'),
+    )
+
+    def cli_cmd(self, session: str, verbose: bool):
         solution = Solution.get_day(self.day, session=session)
 
+        console = Console()
         parts = [int(self.part)] if self.part != 'all' else [1, 2]
         for part in parts:
             result = solution.run(part=part)
-            cprint(f'Solution for part {part}: {result}', level=Level.SUCCESS)
+
+            if verbose:
+                path = solution.puzzle_paths[part - 1]
+                if path.is_file():
+                    console.print(
+                        Markdown(path.read_text()),
+                        new_line_start=True,
+                    )
+                else:
+                    cprint(
+                        f'\nDescription of part {part} not available.',
+                        level=Level.WARNING,
+                    )
+            else:
+                cprint(f'\nDay {self.day} - Part {part}', level=Level.INFO)
+
+            cprint(f'Solution: {result}', level=Level.SUCCESS)
 
 
 class Root(
@@ -55,6 +81,11 @@ class Root(
         description='Value of the session cookie.',
     )
 
+    verbose: CliImplicitFlag[bool] = Field(
+        True,
+        description='Verbose output includes the puzzle description.',
+    )
+
     solve: CliSubCommand[Solve] = Field(
         description='Run the solution for a given day.',
     )
@@ -65,7 +96,10 @@ class Root(
 
     def cli_cmd(self) -> None:
         sub_cmd = get_subcommand(self)
-        sub_cmd.cli_cmd(session=self.session)  # ty: ignore
+        sub_cmd.cli_cmd(  # ty: ignore
+            session=self.session,
+            verbose=self.verbose,
+        )
 
 
 def advent_cli():

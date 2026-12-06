@@ -5,7 +5,7 @@ from operator import mul
 from ...solution import Solution as _Solution
 
 
-class Solution(_Solution[int, int]):
+class Solution(_Solution[list[int], int]):
     def __init__(self, session_cookie: str) -> None:
         super().__init__(
             day=1,

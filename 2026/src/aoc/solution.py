@@ -1,7 +1,9 @@
 import importlib
 from abc import abstractmethod
+from functools import cached_property
 from pathlib import Path
 from posixpath import join as urljoin
+from types import GenericAlias
 from typing import Literal
 from typing import NamedTuple
 from typing import get_args
@@ -20,7 +22,10 @@ class PuzzlePaths(NamedTuple):
     part_2: Path
 
 
-class Solution[InputT: int | str, OutputT: int | str]:
+class Solution[
+    InputT: str | list[int] | list[str],
+    OutputT: int | str,
+]:
     """Base class for all solutions.
 
     Args:
@@ -45,13 +50,31 @@ class Solution[InputT: int | str, OutputT: int | str]:
         session.cookies.set('session', session_cookie)
         self.session = session
 
-    def get_input_dtype(self) -> type:
+    @cached_property
+    def input_dtype(self) -> type | GenericAlias:
+        """
+        Returns:
+            type | GenericAlias: Returns the dtype of `InputT` during runtime.
+        """
         for base in getattr(type(self), '__orig_bases__', ()):
             args = get_args(base)
             if args:
                 return args[0]
 
-        return str
+        raise RuntimeError('Could not identify the input dtype.')
+
+    @cached_property
+    def output_dtype(self) -> type:
+        """
+        Returns:
+            type: Returns the dtype of `OutputT` during runtime.
+        """
+        for base in getattr(type(self), '__orig_bases__', ()):
+            args = get_args(base)
+            if args:
+                return args[1]
+
+        raise RuntimeError('Could not identify the output dtype.')
 
     def _make_request(
         self,
@@ -104,7 +127,7 @@ class Solution[InputT: int | str, OutputT: int | str]:
                 'Previous part(s) not solved yet.'
             )
 
-        path.write_text(md(str(content[part])))
+        path.write_text(md(str(content[part - 1])))
 
         return path
 
@@ -124,7 +147,7 @@ class Solution[InputT: int | str, OutputT: int | str]:
 
         return self.inputs_path
 
-    def read_inputs(self) -> list[InputT]:
+    def read_inputs(self) -> InputT:
         """Reads the input from the input file.
 
         Returns:
@@ -134,10 +157,15 @@ class Solution[InputT: int | str, OutputT: int | str]:
         if not self.inputs_path.is_file():
             self.download_inputs()
 
-        input = self.inputs_path.read_text().splitlines()
+        input = self.inputs_path.read_text().strip()
 
-        dtype = self.get_input_dtype()
-        return [dtype(item) for item in input]
+        dtype = self.input_dtype
+        if isinstance(dtype, type):
+            return dtype(input)
+
+        input = input.splitlines()
+        item_dtype = get_args(dtype)[0]
+        return [item_dtype(item) for item in input]  # ty: ignore
 
     def run(self, part: Literal[1, 2]) -> int:
         """Runs the solution of a given `part`.
@@ -156,7 +184,7 @@ class Solution[InputT: int | str, OutputT: int | str]:
         return method(inputs=inputs)
 
     @abstractmethod
-    def part_1(self, inputs: list[InputT]) -> OutputT:
+    def part_1(self, inputs: InputT) -> OutputT:
         """Solves part 1 of the puzzle.
 
         Returns:
@@ -164,7 +192,7 @@ class Solution[InputT: int | str, OutputT: int | str]:
         """
 
     @abstractmethod
-    def part_2(self, inputs: list[InputT]) -> OutputT:
+    def part_2(self, inputs: InputT) -> OutputT:
         """Solves part 2 of the puzzle.
 
         Returns:

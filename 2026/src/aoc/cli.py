@@ -1,3 +1,4 @@
+import traceback
 from typing import Literal
 
 from pydantic import AliasChoices
@@ -107,3 +108,4 @@ def advent_cli():
         CliApp.run(Root)
     except Exception as e:
         cprint(str(e), level=Level.ERROR)
+        traceback.print_exc()

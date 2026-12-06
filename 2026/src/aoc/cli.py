@@ -1,37 +1,46 @@
-from aoc import Solution
 from typing import Literal
-from pydantic_settings import BaseSettings, CliSubCommand, SettingsConfigDict, get_subcommand
-from pydantic import BaseModel, Field, AliasChoices
+
+from pydantic import AliasChoices
+from pydantic import BaseModel
+from pydantic import Field
+from pydantic_settings import BaseSettings
 from pydantic_settings import CliApp
-from .terminal import cprint, Level
+from pydantic_settings import CliSubCommand
+from pydantic_settings import SettingsConfigDict
+from pydantic_settings import get_subcommand
+
+from aoc import Solution
+
+from .terminal import Level
+from .terminal import cprint
 
 __all__ = [
-    "advent_cli",
+    'advent_cli',
 ]
 
 
 class Solve(BaseModel):
     day: int = Field(
-        description="Day of the event.",
+        description='Day of the event.',
         ge=1,
         le=24,
-        validation_alias=AliasChoices("d", "day"),
+        validation_alias=AliasChoices('d', 'day'),
     )
 
-    part: Literal['1', '2', "all"] = Field(
+    part: Literal['1', '2', 'all'] = Field(
         '1',
-        description="Part of the puzzle.",
-        validation_alias=AliasChoices("p", "part"),
+        description='Part of the puzzle.',
+        validation_alias=AliasChoices('p', 'part'),
     )
 
-    def cli_cmd(self, session : str):
-        cprint(f"Day {self.day} - Part {self.part}", level=Level.INFO)
+    def cli_cmd(self, session: str):
+        cprint(f'Day {self.day} - Part {self.part}', level=Level.INFO)
         solution = Solution.get_day(self.day, session=session)
 
-        parts = [int(self.part)] if self.part != "all" else [1, 2]
+        parts = [int(self.part)] if self.part != 'all' else [1, 2]
         for part in parts:
             result = solution.run(part=part)
-            cprint(f"Solution for part {part}: {result}", level=Level.SUCCESS)
+            cprint(f'Solution for part {part}: {result}', level=Level.SUCCESS)
 
 
 class Root(
@@ -43,20 +52,20 @@ class Root(
     """CLI for Advent of Code."""
 
     session: str = Field(
-        description="Value of the session cookie.",
+        description='Value of the session cookie.',
     )
 
     solve: CliSubCommand[Solve] = Field(
-        description="Run the solution for a given day.",
+        description='Run the solution for a given day.',
     )
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file='.env',
     )
 
     def cli_cmd(self) -> None:
         sub_cmd = get_subcommand(self)
-        sub_cmd.cli_cmd(session=self.session) # ty: ignore
+        sub_cmd.cli_cmd(session=self.session)  # ty: ignore
 
 
 def advent_cli():
@@ -64,4 +73,3 @@ def advent_cli():
         CliApp.run(Root)
     except Exception as e:
         cprint(str(e), level=Level.ERROR)
-        raise e

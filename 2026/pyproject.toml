@@ -4,10 +4,7 @@ version = "0.1.0"
 description = "Advent of Code 2026"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = [
-    "pydantic-settings>=2.16.4",
-    "requests>=2.34.2",
-]
+dependencies = ["pydantic-settings>=2.16.4", "requests>=2.34.2"]
 
 
 [build-system]
@@ -16,3 +13,24 @@ build-backend = "uv_build"
 
 [project.scripts]
 aoc = 'aoc:advent_cli'
+
+[tool.ruff]
+force-exclude = true
+target-version = "py313"
+line-length = 79
+include = ["2026/**"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+ignore = ["BLE001"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[dependency-groups]
+dev = ["pre-commit>=4.7.0"]

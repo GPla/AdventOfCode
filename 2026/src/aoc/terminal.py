@@ -1,4 +1,3 @@
-from typing import ClassVar
 from enum import StrEnum
 
 __all__ = [
@@ -8,6 +7,7 @@ __all__ = [
 ]
 
 END = '\033[0m'
+
 
 class Level(StrEnum):
     INFO = 'info'
@@ -31,7 +31,11 @@ class Level(StrEnum):
                 return '\033[94m'
 
 
-def cprint(text : str, *, level : Level,):
+def cprint(
+    text: str,
+    *,
+    level: Level,
+):
     """Print text in a give color depending on `level`.
 
     Args:
@@ -40,7 +44,8 @@ def cprint(text : str, *, level : Level,):
     """
     print(f'{level.to_code()}{text}{END}')
 
-def create_link(url : str, label : str = '') -> str:
+
+def create_link(url: str, label: str = '') -> str:
     """Create a clickable link in the terminal.
 
     Args:

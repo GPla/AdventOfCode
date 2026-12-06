@@ -1,9 +1,3 @@
-# AdventOfCode
-https://adventofcode.com/
+# Advent of Code
 
-
-## Get Started
-
-Install [Rye](https://rye.astral.sh/) and run `rye sync`. 
-Then run the files as Jupyter Notebooks (<kbd>Ctrl</kbd> + <kbd>Enter</kbd> in VSCode).
-
+Solutions for [Advent of Code](https://adventofcode.com/)

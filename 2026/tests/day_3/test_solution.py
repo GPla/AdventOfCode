@@ -110,12 +110,115 @@ from aoc.solutions.day_3.solution import Solution
     ],
 )
 def test_Solution_part1(
-    inputs: str,
+    inputs: list[str],
     exp: int,
 ) -> None:
 
     solution = Solution(session_cookie='')
 
     result = solution.part_1(inputs=inputs)
+
+    assert result == exp
+
+
+@pytest.mark.parametrize(
+    'inputs,exp',
+    [
+        (
+            [
+                '#...#',
+                '.....',
+                '.....',
+                '.....',
+                '#...#',
+            ],
+            1,
+        ),
+        (
+            [
+                '.#...',
+                '....#',
+                '.....',
+                '#....',
+                '...#.',
+            ],
+            1,
+        ),
+        (
+            [
+                '..#..',
+                '.....',
+                '#...#',
+                '.....',
+                '..#..',
+            ],
+            1,
+        ),
+        (
+            [
+                '....#..',
+                '.......',
+                '#......',
+                '.......',
+                '......#',
+                '.......',
+                '..#....',
+            ],
+            1,
+        ),
+        (
+            [
+                '#..#..#',
+                '.......',
+                '.......',
+                '#..#..#',
+                '.......',
+                '.......',
+                '#..#..#',
+            ],
+            6,
+        ),
+        (
+            [
+                '..#....',
+                '....#..',
+                '.#....#',
+                '...#...',
+                '#....#.',
+                '..#....',
+                '....#..',
+            ],
+            2,
+        ),
+        (
+            [
+                '#.###',
+                '.##.#',
+                '##.##',
+                '.#.#.',
+                '.##.#',
+            ],
+            2,
+        ),
+        (
+            [
+                '#####',
+                '#####',
+                '#####',
+                '#####',
+                '#####',
+            ],
+            196,
+        ),
+    ],
+)
+def test_Solution_part2(
+    inputs: list[str],
+    exp: int,
+) -> None:
+
+    solution = Solution(session_cookie='')
+
+    result = solution.part_2(inputs=inputs)
 
     assert result == exp

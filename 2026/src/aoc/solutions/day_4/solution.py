@@ -8,12 +8,21 @@ class Solution(_Solution[list[str], int]):
             session_cookie=session_cookie,
         )
 
-    def _validate(self, *, pattern: str, sequence: str):
+    def _validate(self, *, pattern: str, sequence: str) -> bool:
+        """Validate that `pattern` matches `sequence` (repeated if necessary).
+
+        Args:
+            pattern (str): Pattern.
+            sequence (str): Sequence.
+
+        Returns:
+            bool: Returns whether the pattern matches the sequence.
+        """
         repeat = -(len(sequence) // -len(pattern))
         result = pattern * repeat
 
         for l, r in zip(sequence, result):
-            if l == '?' or l == r:
+            if l == '?' or r == '?' or l == r:
                 continue
             return False
         return True
@@ -46,27 +55,38 @@ class Solution(_Solution[list[str], int]):
 
             # solve with question marks: take subsequences of length n
             # if we look at the i-th letter in all subequences they must be
-            # reduceable to a single color; if not take subsequence of n+1
+            # reduceable to a single color; if not take longer subsequence
             vocab.remove('?')
             for pat_len in range(len(vocab), len(code) + 1):
-                # i-th letter; for pattern of seq_len they must match
-                letters = [
-                    [code[j] for j in range(i, len(code), pat_len)]
-                    for i in range(pat_len)
-                ]
+                # check i-th letter of each subsequence
+                for i in range(pat_len):
+                    # check if the j-th subsequence of the i-th letter
+                    last_code = '?'
+                    invalid = False
+                    for j in range(i, len(code), pat_len):
+                        if code[j] == '?':
+                            continue
 
-                # solve for i-th letter in pattern for ?
-                for letter in letters:
-                    # conflict of multiple colors
-                    if len(set(letter) - {'?'}) > 1:
+                        if last_code == '?':
+                            last_code = code[j]
+                            continue
+
+                        if code[j] != last_code:
+                            invalid = True
+                            break
+
+                    if invalid:
                         break
                 else:
-                    instructions.append(pat_len)
-                    break
+                    # valid sequence found; validation optional
+                    if self._validate(pattern=code[:pat_len], sequence=code):
+                        instructions.append(pat_len)
+                        break
             else:
                 print(f'Could not find solution for {code!r}')
 
         return sum(instructions)
 
     def part_2(self, inputs: list[str]) -> int:
-        return 0
+        new_input = ''.join(inputs)
+        return self.part_1(inputs=[new_input])

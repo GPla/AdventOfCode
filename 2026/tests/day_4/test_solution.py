@@ -35,3 +35,39 @@ def test_Solution_part1(
     result = solution.part_1(inputs=inputs)
 
     assert result == exp
+
+
+@pytest.mark.parametrize(
+    'inputs,exp',
+    [
+        (
+            [
+                'rro??',
+                '?g',
+                '?g???',
+                '??r?????',
+                '??g?',
+                '??',
+                'yy?v?o',
+                '???v',
+                'b?g??',
+                '?y??v?or',
+                '????r?o',
+                '??',
+                '?????',
+                '?r??v?r',
+            ],
+            16,
+        ),
+    ],
+)
+def test_Solution_part2(
+    inputs: list[str],
+    exp: int,
+) -> None:
+
+    solution = Solution(session_cookie='')
+
+    result = solution.part_2(inputs=inputs)
+
+    assert result == exp

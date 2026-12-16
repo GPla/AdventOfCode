@@ -22,13 +22,13 @@ class Level(StrEnum):
         """
         match self:
             case self.SUCCESS:
-                return '\033[96m'
+                return '\033[92m'
             case self.ERROR:
                 return '\033[91m'
             case self.WARNING:
                 return '\033[93m'
             case self.INFO:
-                return '\033[94m'
+                return '\033[96m'
 
 
 def cprint(

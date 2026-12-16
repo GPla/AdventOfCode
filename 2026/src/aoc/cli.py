@@ -1,3 +1,4 @@
+import time
 import traceback
 from typing import Literal
 
@@ -50,7 +51,9 @@ class Solve(BaseModel):
         console = Console()
         parts = [int(self.part)] if self.part != 'all' else [1, 2]
         for part in parts:
+            start_time = time.perf_counter()
             result = solution.run(part=part)
+            run_time = time.perf_counter() - start_time
 
             if verbose:
                 path = solution.puzzle_paths[part - 1]
@@ -68,6 +71,7 @@ class Solve(BaseModel):
                 cprint(f'\nDay {self.day} - Part {part}', level=Level.INFO)
 
             cprint(f'Solution: {result}', level=Level.SUCCESS)
+            cprint(f'It took {run_time:.4f}s to run.', level=Level.SUCCESS)
 
 
 class Root(

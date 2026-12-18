@@ -178,7 +178,7 @@ class Solution(_Solution[str, int]):
     def part_1(self, inputs: str) -> int:
         instructions = list(Instruction.parse(inputs))
 
-        results: list[int] = []
+        results: set[int] = set()
         for op_1 in instructions:
             current = op_1(0)
 
@@ -188,10 +188,39 @@ class Solution(_Solution[str, int]):
                 for op_3 in instructions:
                     result = op_3(current_2)
 
-                    print(f'Found {result} with {op_1} {op_2} {op_3}')
-                    results.append(result)
+                    # print(f'Found {result} with {op_1} {op_2} {op_3}')
+                    results.add(result)
 
-        return sum(set(results))
+        return sum(results)
 
     def part_2(self, inputs: str) -> int:
-        return 0
+
+        instructions = list(Instruction.parse(inputs))
+
+        total: set[int] = set()
+
+        currents: set[int] = {0}
+        i = 0
+        max_iter = 20
+        while i < max_iter:
+            len_total = len(total)
+            results: set[int] = set()
+
+            for instr in instructions:
+                for current in currents:
+                    result = instr(current)
+
+                    if result <= 9999:
+                        results.add(result)
+
+            total |= results
+            currents = results
+            i += 1
+
+            if len_total == len(total):
+                print(f'Converged after {i} iterations.')
+                break
+        else:
+            print(f'Failed to converge after {max_iter} iterations.')
+
+        return sum(total)
